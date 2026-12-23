@@ -91,7 +91,7 @@ function buildKoi(map,id){
      const wave=sin(a-u*4.4)*u*u*.15
      for(let k=0;k<=20;k++){
        const th=TAU*(k/20-.5)
-       v.set(k*39+j,.42-u,wave+sin(th)*r,cos(th)*r*.88)
+       v.setXYZ(k*39+j,.42-u,wave+sin(th)*r,cos(th)*r*.88)
      }
    }
    v.needsUpdate=true;geo.computeVertexNormals()

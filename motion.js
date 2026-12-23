@@ -13,7 +13,7 @@ function fallback(){
  refresh=true
 }
 sceneCanvas.addEventListener('webglcontextlost',fallback)
-import('./assets/pond.js?v=3').then(({start})=>{
+import('./assets/pond.js?v=3.1').then(({start})=>{
  render3D=start(sceneCanvas)
  if(render3D){document.body.classList.add('three');refresh=true}
 }).catch(fallback)
