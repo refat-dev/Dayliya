@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daylume — A life in a day</title>
+<meta name="description" content="Follow Ren, an illustrator by the lake, through five small rituals from first light to bedtime.">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="morning.webp" as="image">
+</head>
+<body>
+<header>
+<a class="brand" href="#morning">Daylume</a>
+<button id="menu">Chapters</button>
+<button id="diary">Journal</button>
+<button id="sound" aria-label="Play ambient sound" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
+</header>
+<nav aria-label="Scenes"></nav>
+<div id="atelier"></div><div id="stage"><div id="clouds"></div><div id="grove"><canvas id="canopy"></canvas></div>
+<div id="pool"><canvas id="water"></canvas><canvas id="life"></canvas><div id="bank"></div></div>
+<canvas id="breeze"></canvas><main>
+<section id="morning">
+<div class="intro">
+<h1>A life in<br><em>a day.</em></h1>
+<p>From the first cup of tea to the last light on the lake, spend a day with Ren, an illustrator in the hills.</p>
+<button class="dark" data-read="0">Begin the story <span>↗</span></button>
+</div></section>
+<section id="walk">
+<div class="leaf"><svg viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="red" x2=".8" y2="1"><stop stop-color="#ffac14"/><stop offset=".45" stop-color="#f34c0c"/><stop offset="1" stop-color="#bb1522"/></linearGradient></defs>
+<path stroke="#883413" stroke-width="4" fill="none" d="M20 -20Q48 45 90 80"/>
+<path fill="url(#red)" d="M85 73Q151 33 222 69L215 73Q268 83 301 122L287 118Q358 169 356 246L345 234Q370 284 354 316L371 373Q352 343 291 341L300 334Q209 346 156 310L165 309Q114 290 91 246L104 254Q49 209 63 129L69 139Z"/>
+<path fill="#84211c" opacity=".32" d="M85 73Q151 33 222 69L215 73Q268 83 301 122L287 118Q358 169 356 246L345 234Q370 284 354 316L371 373Q259 184 85 73"/>
+<path fill="none" stroke="#8d1e0e" opacity=".5" stroke-width="3" d="M85 73Q262 188 371 373M160 127Q208 118 275 134M213 174Q175 221 177 291M275 239Q290 229 338 233"/></svg>
+<h2>The long<br>way home</h2></div>
+<button class="read" data-read="1">Read story <span>＋</span></button></section>
+<section id="studio"><div class="desk"><small>11:30 AM · THE POND</small><h2>Beneath<br><em>the surface.</em></h2><button data-read="2">Read story <span>＋</span></button></div></section>
+<section id="pond">
+<article><small>04:20 PM · BY THE LAKE</small><h2>Dear Hana,</h2><p>I took your old camera out today. The strap still smells faintly of oranges. I tried to photograph the fish for you, but all I caught was my own face looking down.</p><p>Will you come for supper on Sunday?</p><button class="dark" data-read="3">Read the letter ↗</button><button id="pen">Write a note ✎</button></article></section>
+<section id="night"></section>
+</main><div id="scan"></div></div>
+<div class="end"><small>09:45 PM · HOME</small><h2>One last <em>light.</em></h2><button data-read="4">Read story <span>＋</span></button></div>
+<footer><em>Daylume</em><div><a href="#morning">First light ↑</a><a href="#walk">The walk ↑</a><a href="#studio">The pond ↑</a><a href="#pond">The letter ↑</a><button id="lastNote">My journal ↗</button></div></footer>
+<div id="track" aria-hidden="true"></div>
+<a id="next" href="#walk"><b>Scroll down</b><span></span></a>
+<dialog><button class="close" aria-label="Close">×</button><div id="page"></div></dialog>
+<script src="main.js"></script>
+<script src="motion.js"></script></body></html>
