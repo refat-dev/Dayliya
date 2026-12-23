@@ -100,3 +100,62 @@ footer button{background:none}
 #stage{pointer-events:none}
 #stage button{pointer-events:auto}
 @media(max-height:600px){.end{padding:2svh 0}.end h2{font-size:8svh}.end button{height:30px}.end small{font-size:10px}}
+/* Daylume typography and the interactive depth layers */
+@font-face{font-family:Newsreader;src:url(fonts/roman.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Newsreader;src:url(fonts/italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:DM;src:url(fonts/sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{font-family:Newsreader,Georgia,serif;scrollbar-width:thin;scrollbar-color:#fff7 transparent}
+#surface,#glow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#glow{position:fixed;opacity:0;background:radial-gradient(circle at 18% 24%,#ffa34742,transparent 25%);animation:lamplight 4s ease-in-out infinite alternate}
+@keyframes lamplight{to{filter:brightness(1.48)}}
+#world{pointer-events:none}
+.three .leaf svg{visibility:hidden}
+.three .leaf h2{font-size:min(6.8svh,7vw);font-weight:540;text-shadow:0 2px 8px #74210855;line-height:.96;transform:translate(-50%,-50%) rotate(-6deg)}
+.three .leaf{width:min(80svh,95vw)}
+#clock{position:fixed;bottom:calc(max(22px,5svh) + 5px);right:3.8vw;color:#fff;display:flex;align-items:center;gap:10px;font:550 12px DM,sans-serif;letter-spacing:1.5px;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #0b1a2a;pointer-events:none}
+#clock span{height:19px;width:19px;border:1.5px solid;border-radius:50%;position:relative;box-shadow:0 1px 6px #0b1a2a38}
+#clock span:after{content:"";position:absolute;bottom:50%;left:46%;height:37%;border-right:1.5px solid}
+header button,section button,.end button,#next b,dialog button,footer button,nav a:hover:after{font:520 14px DM,Arial,sans-serif;letter-spacing:-.02em}
+header{gap:8px}
+header>*{background:#12365647;box-shadow:inset 0 0 0 1px #fff8,inset 0 0 9px #ffffff45,0 2px 8px #00264720}
+.brand{padding-top:4px;font:530 italic 23px Newsreader,Georgia,serif}
+.intro{left:73.5%;top:50%}
+h1{font-size:min(9vw,16svh);font-weight:400;letter-spacing:-.069em;line-height:.86}
+h1 em{font-weight:370;letter-spacing:-.07em}
+.intro p{font:440 clamp(14px,1.13vw,19px)/1.42 DM,Arial,sans-serif;max-width:19.3em;margin:1.1em auto 1.55em;text-wrap:balance;text-shadow:0 1px 8px #0043808f}
+.intro button{height:44px;padding:0 23px;gap:26px}
+button span{transition:transform .35s}
+button:hover span{transform:translateX(4px)}
+#next b,#next span{box-shadow:inset 0 0 0 1px #fff8,inset 0 0 8px #fff3}
+#next b{background:#171c1e33}
+#next span:before{animation:beckon 2.3s ease-in-out infinite}
+@keyframes beckon{50%{transform:translateY(1px) rotate(45deg)}}
+small{font:600 11px/1.4 DM,sans-serif;text-transform:uppercase;letter-spacing:.18em}
+dialog{font-size:20px;padding:clamp(28px,4vw,52px);border-radius:18px;background:#fffaf0}
+dialog[open]{animation:paper-in .32s ease-out}
+@keyframes paper-in{from{opacity:0;transform:translateY(14px) rotate(-1.5deg)}}
+body:has(dialog[open]){overflow:hidden}
+dialog a{gap:14px}
+dialog a small{flex:none;font-size:10px}
+dialog h2{font-size:clamp(38px,5vw,52px);letter-spacing:-.05em}
+dialog p,article p{line-height:1.45}
+dialog button.close{font-size:25px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;font:500 12px DM,sans-serif;margin:16px 0}
+.tools:last-child{margin-bottom:0}
+.tools button{padding:9px 12px;font-size:13px}
+.tools select{max-width:62%;font:inherit;background:none;border:0;color:#874525}
+.tools button:not(.dark){background:#f6e8d0}
+label{font-size:18px;display:block;margin:21px 0 10px}
+textarea{border-radius:9px;background:white;min-height:140px}
+#pen{color:#793e24}
+#atelier{background-repeat:no-repeat}
+@media(max-height:620px){.intro button{height:37px}.intro p{font-size:14px;margin:.76em auto 1em}.brand{font-size:20px}.intro{top:49%}article p{line-height:1.24}.end h2{margin-bottom:4px}}
+@media(min-aspect-ratio:4/5) and (max-aspect-ratio:6/5){.intro{left:74%;width:39%}h1{font-size:10vw}.intro p{font-size:15px}}
+@media(max-aspect-ratio:4/5){.intro{left:50%;top:28%;width:90%}.intro h1{font-size:min(17.6vw,9svh)}.intro p{font-size:clamp(13px,1.75svh,16px);margin:.55em auto 1em}.intro button{height:39px}#clouds{background-position:48% 50%}.three .leaf h2{font-size:7.8vw}.intro p{max-width:20em}.desk h2{font-size:14vw}.brand{font-size:20px}#clock{display:none}article p{line-height:1.35}}
+@media(max-width:460px){header{gap:5px}header>*{padding-inline:12px}header button{font-size:13px}header .brand{font-size:18px}.tools select{max-width:57%}#pen{font-size:14px}dialog{font-size:18px}dialog a small{letter-spacing:.07em}}
+@media(max-height:410px){.intro{top:52%}.intro p{font-size:12px}.intro button{height:32px}header{top:10px}#next{bottom:10px}article{font-size:13px;padding:14px}.read{left:72%}}
+#shade{position:fixed;inset:-30px;background:linear-gradient(#0b100e66,#160f0e99),center/cover url(room.webp);filter:blur(18px);pointer-events:none}
+#breeze{z-index:auto}
+#stage main{position:relative;height:100%;z-index:1}
+#atelier{mask-image:linear-gradient(transparent,#000 7%,#000 92%,transparent)}
+@media(min-aspect-ratio:6/5) and (max-aspect-ratio:8/5){.intro{left:76%}}

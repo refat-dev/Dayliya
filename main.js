@@ -13,25 +13,28 @@ function activate(n){
  $('header').classList.toggle('scrolled',n!==0)
  next.href=link((n+1)%5)
  next.classList.toggle('up',n===4)
- next.firstChild.textContent=n===4?'Back to dawn':n?'Next chapter':'Scroll down'
+ next.firstChild.textContent=n===4?'Back to dawn':n?'Next chapter':'Scroll to explore'
 
 }
 activate(0)
+window.stories=chapters;window.chapterLink=link
 function show(html){
  page.innerHTML=html
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
 }
 function read(n){
+ if(window.showReader)return window.showReader(n)
  const [time,title,...paras]=chapters[n]
  show('<small>'+time+' · REN’S DAY</small><h2>'+title+'</h2>'+paras.map(p=>'<p>'+p+'</p>').join('')+(n===4?'<button class="dark" id="write">Write in my journal ↗</button>':'<a href="'+link(n+1)+'">Next · '+chapters[n+1][1]+' <span>→</span></a>'))
  if(n===4)$('#write').onclick=journal
 }
 document.querySelectorAll('[data-read]').forEach(btn=>btn.onclick=()=>read(+btn.dataset.read))
-$('#menu').onclick=()=>show('<small>DAYLUME · REN’S DAY</small><h2>Chapters</h2>'+chapters.map(([time,title],i)=>'<a href="'+link(i)+'">'+title+'<small>'+time+'</small></a>').join(''))
+$('#menu').onclick=()=>window.showReader?window.showReader('chapters'):show('<small>DAYLUME · REN’S DAY</small><h2>Chapters</h2>'+chapters.map(([time,title],i)=>'<a href="'+link(i)+'">'+title+'<small>'+time+'</small></a>').join(''))
 $('.close').onclick=()=>modal.close()
-modal.onclick=e=>{if(e.target.closest('a')||e.target===modal)modal.close()}
+modal.onclick=e=>{if(e.target.closest("a")||e.target===modal)modal.close()}
 function journal(){
+ if(window.showReader)return window.showReader("journal")
  show('<small>DAYLUME · PERSONAL NOTES</small><h2>My journal</h2><p><label for="note">What would you like to remember about today?</label></p><textarea id="note" placeholder="Today I noticed…"></textarea><p role="status">Your note stays in this browser.</p><button class="dark" id="save">Save note</button>')
  const note=$('#note'),status=$('[role=status]')
  try{note.value=localStorage.getItem('daylume-note')||''}catch{status.textContent='Storage is unavailable here.'}

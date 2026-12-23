@@ -4,6 +4,19 @@ const smooth=x=>(x=clamp(x),x*x*(3-2*x))
 const stops=[0,2,4.85,7.25,10.4],reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const grove=$('#grove'),pool=$('#pool'),stage=$('#stage'),room=$('#atelier'),paper=$('article'),hero=$('.intro'),leaf=$('.leaf'),end=$('.end')
 const ctx2=id=>$(id).getContext('2d'),tree=ctx2('#canopy'),air=ctx2('#breeze'),life=ctx2('#life')
+let render3D=null,refresh=true
+const sceneCanvas=$('#world'),surfaceLayer=$('#surface')
+function fallback(){
+ render3D=null
+ sceneCanvas.hidden=true
+ document.body.classList.remove('three')
+ refresh=true
+}
+sceneCanvas.addEventListener('webglcontextlost',fallback)
+import('./assets/pond.js?v=3').then(({start})=>{
+ render3D=start(sceneCanvas)
+ if(render3D){document.body.classList.add('three');refresh=true}
+}).catch(fallback)
 const shader=$('#water'),gl=shader.getContext('webgl',{antialias:false,alpha:false})
 let W,H,unit,gw,gh,gx,gy,t=0,progress=0,active=-1,px=0,py=0,mx=0,my=0,screenW,screenH
 let rings=[],lastDrop=0
@@ -50,13 +63,14 @@ function resize(){
  gw=gh*900/409;gx=portrait?W*.49-gw*.3:(W-gw)*.56;gy=portrait?H-gh:(H-gh)*.4
  Object.assign(grove.style,{left:gx+'px',top:gy+'px',width:gw+'px',height:gh+'px',maskImage:portrait?'linear-gradient(transparent,black 13%)':'linear-gradient(90deg,black 91%,transparent)'})
  screenW=Math.max(W,H*1.777);screenH=screenW/1.777
+ Object.assign(room.style,{width:screenW+"px",height:screenH+"px",left:(W-screenW)/2+"px",top:(H-screenH)/2+"px"})
  for(const c of [air,life,tree]){
  const ratio=Math.min(1.55,devicePixelRatio,2100/W)
  c.canvas.width=c===tree?1600:W*ratio;c.canvas.height=c===tree?727:H*ratio
  c.setTransform(c===tree?1600/900:ratio,0,0,c===tree?1600/900:ratio,0,0)
  }
  const res=Math.min(1,1350/W)
- shader.width=W*res;shader.height=H*res
+ shader.width=W*res;shader.height=H*res;refresh=true
  if(gl)gl.viewport(0,0,shader.width,shader.height)
 }
 resize();addEventListener('resize',resize)
@@ -184,7 +198,7 @@ function softWater(c){
 }
 function pond(p){
  rings=rings.filter(r=>t-r.start<2.4)
- if(gl&&!shader.hidden){
+ if(!render3D&&gl&&!shader.hidden){
  const r=rings.at(-1)
  gl.uniform2f(gl.getUniformLocation(program,'resolution'),shader.width,shader.height)
  gl.uniform1f(gl.getUniformLocation(program,'time'),t)
@@ -192,8 +206,8 @@ function pond(p){
  gl.drawArrays(gl.TRIANGLES,0,3)
  }
  const c=life;c.clearRect(0,0,W,H)
- if(!gl||shader.hidden)softWater(c)
- for(let i=0;i<fish.length;i++){c.globalAlpha=.52+i*.04;koi(fish[i],i,p)}
+ if(!render3D&&(!gl||shader.hidden))softWater(c)
+ if(!render3D)for(let i=0;i<fish.length;i++){c.globalAlpha=.52+i*.04;koi(fish[i],i,p)}
  c.globalAlpha=1
  for(let i=0;i<38;i++){
  const [u,v,z,a,hue]=flock[i]
@@ -228,8 +242,10 @@ function render(now){
  const dt=Math.min(.055,(now-last)/1000);if(dt<.013)return
  last=now
  const still=reduced.matches
- if(!still)t+=dt
+ if(!still&&!modal.open)t+=dt
  const target=scrollY/unit
+ if(!refresh&&progress===target&&(still||modal.open))return
+ refresh=false
  progress+=(target-progress)*(still?1:1-Math.exp(-dt*13))
  if(Math.abs(progress-target)<.001)progress=target
  let p=progress
@@ -245,28 +261,46 @@ function render(now){
  fade(grove,1-ease(.82,1.45))
  if(p<1.46){
  grove.style.maskImage= W/H<.8?"linear-gradient(transparent,black 13%)":"linear-gradient(transparent,black "+(move*20)+"%),linear-gradient(90deg,black 82%,transparent)";grove.style.maskComposite="intersect";grove.style.transform='translate('+(-move*W*.89+px*13)+'px,'+(move*H*.44+py*9)+'px) scale('+(1+move*.56)+')'
- if(t-lastTree>.032||still&&lastTree<0){canopy();lastTree=t}
+ if(t-lastTree>.039||still&&lastTree<0){canopy();lastTree=t}
  }
  $('#clouds').style.transform='scale(1.14) translate('+(-4*move+px*2)+'%,'+(-drop*15+py*2)+'%)'
  fade(sections[1],ease(.95,1.5)*(1-ease(3.28,3.85)),true)
  const arrive=ease(.9,1.85)
  leaf.style.transform='perspective(940px) translate3d('+((1-arrive)*W*.58+drop*.2*W+sin(t*.74)*W*.025)+'px,'+((1-arrive)*-.36*H+sin(t*1.14)*H*.038+drop*H*.23)+'px,0) rotateY('+((1-arrive)*-138+drop*230+sin(t*.76)*14+px*19)+'deg) rotateX('+(cos(t)*11+py*25)+'deg) rotate('+((1-arrive)*80+sin(t*.9)*7+drop*128)+'deg) scale('+(.28+arrive*.72-drop*.91)+')'
  $('.read').style.opacity=arrive*(1-ease(2.52,2.9))
- if(p<3.85)wind(p);else air.clearRect(0,0,W,H)
+ if(!render3D&&p<3.85)wind(p);else if(!air.canvas.hidden)air.clearRect(0,0,W,H)
+ air.canvas.hidden=!!render3D
+ shader.style.display=render3D?'none':''
  fade(pool,ease(2.65,3.47))
  pool.style.transform='perspective(1000px) translateY('+((1-drop)*73)+'%) rotateX('+((1-drop)*55)+'deg) scale('+(1.45-.45*drop)+')'
+ surfaceLayer.style.transform=pool.style.transform
+ surfaceLayer.style.opacity=ease(2.65,3.47)
  if(p>2.65)pond(p)
+ if(render3D){
+  try{
+    render3D({W,H,t,p,px,py,drop,arrive,rings,move,wet:ease(2.65,3.47)})
+  }catch(err){console.warn("Switching to canvas",err);fallback()}
+ }
+ const times=[370,485,690,980,1305],idx=Math.max(0,stops.findLastIndex(x=>x<=p)),minute=idx===4?1305:Math.round(times[idx]+(times[idx+1]-times[idx])*clamp((p-stops[idx])/(stops[idx+1]-stops[idx])))
+ const clock=$('#clock time'),readout=String(Math.floor(minute/60)%12||12).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')+(minute<720?' AM':' PM')
+ if(clock.textContent!==readout)clock.textContent=readout
+ $('#clock').style.opacity=1-out
+ $('#clock span').style.transform='rotate('+(minute*.25)+'deg)'
+ $('#glow').style.opacity=ease(8.8,10.05)*(1-out)
+
  $('#bank').style.transform='translateX('+(100*(1-shore))+'%)'
  fade(sections[2],ease(3.46,4.25)*(1-ease(5.48,6.24)),true)
  $('.desk').style.transform='translate('+(-ease(5.4,6.2)*W*.45+px*10)+'px,'+(sin(t*1.23)*6+py*12)+'px)'
  fade(sections[3],ease(5.88,6.63),p<8.35)
  paper.style.transform='translate('+(W*.47*(1-shore)+sin(t*.65)*4)+'px,'+(H*.47*(1-shore)+cos(t)*5)+'px) rotate('+(-41+shore*36+sin(t)*2)+'deg) scale('+(.65+.35*shore-.12*zoom)+')'
  const sx=screenW*.339/W,sy=screenH*.436/H
- const adjust=Math.min(1,W/(screenW*.51),H/(screenH*.83))
+ const adjust=Math.min(1,W/(screenW*.54),H/(screenH*.83))
  const factor=(1-zoom)*Math.max(1/sx,1/sy,1)+zoom*adjust
- room.style.transform='translateY('+(-out*H*.41)+'px) scale('+factor+')'
+ room.style.backgroundSize=screenW+'px '+screenH+'px';room.style.transform='translateY('+(-out*H*.41)+'px) scale('+factor+')'
+ paper.style.transform+=' scaleX('+(1+zoom*(Math.min(1,sy/sx)-1))+')'
  const x=-screenW*.032*factor,y=-screenH*.024*factor-out*H*.41
  const k=ease(7.9,8.5)
+ $('#shade').style.opacity=k
  stage.style.transform='translate('+x*k+'px,'+y*k+'px) scale('+(1-k+k*sx*factor)+','+(1-k+k*sy*factor)+')'
  stage.style.borderRadius=(k*12)+'% / '+(k*17)+'%'
  $('#scan').style.opacity=k*.94
