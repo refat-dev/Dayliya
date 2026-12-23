@@ -100,7 +100,7 @@ footer button{background:none}
 #stage{pointer-events:none}
 #stage button{pointer-events:auto}
 @media(max-height:600px){.end{padding:2svh 0}.end h2{font-size:8svh}.end button{height:30px}.end small{font-size:10px}}
-/* Daylume typography and the interactive depth layers */
+/* Dayliya typography and the interactive depth layers */
 @font-face{font-family:Newsreader;src:url(fonts/roman.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @font-face{font-family:Newsreader;src:url(fonts/italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
 @font-face{font-family:DM;src:url(fonts/sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
@@ -159,3 +159,9 @@ textarea{border-radius:9px;background:white;min-height:140px}
 #stage main{position:relative;height:100%;z-index:1}
 #atelier{mask-image:linear-gradient(transparent,#000 7%,#000 92%,transparent)}
 @media(min-aspect-ratio:6/5) and (max-aspect-ratio:8/5){.intro{left:76%}}
+
+footer .credit{position:absolute;bottom:max(24px,env(safe-area-inset-bottom),5svh);left:0;right:0;text-align:center;font:400 14px/1.5 DM,sans-serif;color:#b6bcbd}
+footer .credit a{display:inline;color:#fffaf0;font-weight:550;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#eea16c;border-radius:0}
+footer .credit a:hover,footer .credit a:focus-visible{color:#ffb578}
+@media(max-height:500px){footer{padding-bottom:32px;gap:2svh}footer div{gap:10px 16px}footer .credit{bottom:10px;font-size:13px}}
+@media(max-width:600px){footer div{gap:14px 18px;padding-inline:40px}footer{padding-bottom:32px}}

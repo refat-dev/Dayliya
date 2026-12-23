@@ -20,7 +20,7 @@ function Journal(){
    const id=Date.now()
    save([{id,time:id,text:''},...notes.filter(n=>n.text.trim())]);setKey(id)
  }
- return <><small>Daylume · Private notes</small><h2>My journal</h2>
+ return <><small>Dayliya · Private notes</small><h2>My journal</h2>
  <div className="tools"><select aria-label="Journal entries" value={key} onChange={e=>setKey(Number(e.target.value))}>
  {notes.map(n=><option key={n.id} value={n.id}>{format(n.time)} {n.id===key?'':'· '+n.text.slice(0,16)}</option>)}</select>
  <button onClick={fresh} disabled={!active.text.trim()}>＋ New note</button></div>
@@ -32,7 +32,7 @@ function Reader({mode}){
  const [n,set]=useState(mode)
  useEffect(()=>{dialog.scrollTop=0;dialog.querySelector('h2')?.setAttribute('id','reader-title')},[n])
  if(n==='journal')return <Journal/>
- if(n==='chapters')return <><small>Daylume · Ren’s day</small><h2>Chapters</h2>{ch.map(([time,title],i)=><a key={time} href={window.chapterLink(i)}><span>{title}</span><small>{time}</small></a>)}</>
+ if(n==='chapters')return <><small>Dayliya · Ren’s day</small><h2>Chapters</h2>{ch.map(([time,title],i)=><a key={time} href={window.chapterLink(i)}><span>{title}</span><small>{time}</small></a>)}</>
  const [time,title,...paragraphs]=ch[n]
  return <><small>0{n+1} / 05 · {time}</small><h2>{title}</h2>
  {paragraphs.map(p=><p key={p}>{p}</p>)}

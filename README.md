@@ -1,6 +1,6 @@
-# Daylume
+# Dayliya
 
-[Visit Daylume](https://refat-dev.github.io/Daylume/)
+[Visit Dayliya](https://refat-dev.github.io/Daylume/)
 
 Follow Ren, an illustrator in the hills, through five moments in one day. Scroll to move between scenes, open the chapter list to jump ahead, or move the pointer across the pond to make ripples. Sound is optional. Personal journal entries are kept in local browser storage.
 

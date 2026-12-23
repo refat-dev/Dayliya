@@ -30,12 +30,12 @@ function read(n){
  if(n===4)$('#write').onclick=journal
 }
 document.querySelectorAll('[data-read]').forEach(btn=>btn.onclick=()=>read(+btn.dataset.read))
-$('#menu').onclick=()=>window.showReader?window.showReader('chapters'):show('<small>DAYLUME · REN’S DAY</small><h2>Chapters</h2>'+chapters.map(([time,title],i)=>'<a href="'+link(i)+'">'+title+'<small>'+time+'</small></a>').join(''))
+$('#menu').onclick=()=>window.showReader?window.showReader('chapters'):show('<small>DAYLIYA · REN’S DAY</small><h2>Chapters</h2>'+chapters.map(([time,title],i)=>'<a href="'+link(i)+'">'+title+'<small>'+time+'</small></a>').join(''))
 $('.close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target.closest("a")||e.target===modal)modal.close()}
 function journal(){
  if(window.showReader)return window.showReader("journal")
- show('<small>DAYLUME · PERSONAL NOTES</small><h2>My journal</h2><p><label for="note">What would you like to remember about today?</label></p><textarea id="note" placeholder="Today I noticed…"></textarea><p role="status">Your note stays in this browser.</p><button class="dark" id="save">Save note</button>')
+ show('<small>DAYLIYA · PERSONAL NOTES</small><h2>My journal</h2><p><label for="note">What would you like to remember about today?</label></p><textarea id="note" placeholder="Today I noticed…"></textarea><p role="status">Your note stays in this browser.</p><button class="dark" id="save">Save note</button>')
  const note=$('#note'),status=$('[role=status]')
  try{note.value=localStorage.getItem('daylume-note')||''}catch{status.textContent='Storage is unavailable here.'}
  $('#save').onclick=()=>{try{localStorage.setItem('daylume-note',note.value);status.textContent='Saved in this browser.'}catch{status.textContent='Could not save. Please copy your note.'}}

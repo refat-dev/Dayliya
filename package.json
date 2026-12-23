@@ -1,5 +1,5 @@
 {
- "name": "daylume",
+ "name": "dayliya",
  "private": true,
  "scripts": {
   "build": "esbuild src/pond.js src/reader.jsx --bundle --minify --format=esm --outdir=assets --legal-comments=inline"
