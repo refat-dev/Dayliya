@@ -72,7 +72,7 @@ textarea{width:100%;resize:vertical;min-height:180px;font:inherit;line-height:1.
 #clouds{background:center/cover url(air.webp)}
 #grove{background:center/100% 100% url(morning.webp);transform-origin:27% 61%;mask-image:linear-gradient(90deg,#000 88%,transparent)}
 #pool{background:radial-gradient(ellipse at 85% 10%,#459a80,#095c5d 50%,#022e39);overflow:hidden}
-#bank{background:url(bank.webp) center/cover;mask-image:linear-gradient(90deg,transparent 8%,black 47%)}
+#bank{mask-image:linear-gradient(90deg,transparent,black 21%)}
 #scan{background:repeating-linear-gradient(#22170d29 0 2px,transparent 2px 5px);z-index:3;box-shadow:inset 0 0 8vw #031315}
 #atelier{background:center/cover url(room.webp)}
 section{position:absolute;inset:0;overflow:visible;height:100%;pointer-events:none;opacity:0}
@@ -165,3 +165,7 @@ footer .credit a{display:inline;color:#fffaf0;font-weight:550;text-decoration:un
 footer .credit a:hover,footer .credit a:focus-visible{color:#ffb578}
 @media(max-height:500px){footer{padding-bottom:32px;gap:2svh}footer div{gap:10px 16px}footer .credit{bottom:10px;font-size:13px}}
 @media(max-width:600px){footer div{gap:14px 18px;padding-inline:40px}footer{padding-bottom:32px}}
+/* Give the little traveller a clear route between the bank and the water. */
+@media(min-aspect-ratio:123/100){article{max-width:min(43vw,475px)}}
+@media(max-aspect-ratio:123/100){article{font-size:clamp(14px,2.3svh,19px);padding:clamp(12px,2.2svh,22px)}article p{margin:.7em 0;line-height:1.25}}
+@media(max-height:500px){article p{line-height:1.15;margin:.42em 0}article button{font-size:12px;padding:0 11px;height:28px}}

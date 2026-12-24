@@ -54,13 +54,38 @@ function leafMesh(map){
  geo.computeVertexNormals()
  return new T.Mesh(geo,new T.MeshStandardMaterial({map,side:T.DoubleSide,alphaTest:.38,roughness:.76}))
 }
+// Koi, goldfish, golden tench, blue orfe, calico fantail and striped perch.
+// Size, body depth, fin proportions and colour vary independently of the path.
+const varieties=[
+ [1,1,1,1,0xfff2cd], [1.02,1,1,1,0xffefce], [.91,1.08,1.1,1.13,0xffb34d],
+ [1.04,.64,.9,1.18,0x97ccef], [.72,1.47,1.58,2.05,0xffc593],
+ [.88,1.11,.89,1.4,0xff9147], [.64,.78,1.2,1.3,0xfee6c5]
+]
+const species=[0,1,2,3,4,5,6,0,3,4,2]
 function fishSkin(kind){
  return texture(512,g=>{
-   g.fillStyle=kind===2?'#faba3a':'#fff3d5';g.fillRect(0,0,512,512)
+   g.fillStyle=['#fff3d5','#fff3d5','#faba3a','#7bbcdc','#ffe6ac','#b6bd66','#f69a48'][kind];g.fillRect(0,0,512,512)
+   if(kind<=2||kind===4){
    for(let i=0;i<7;i++){
      const x=i===0?68:103+rand()*370,y=195+rand()*115
-     g.fillStyle=i===4&&kind===1?'#242828':kind===2?'#ff8117':'#fb3910'
+     g.fillStyle=(i===4&&kind===1||i%2===0&&kind===4)?'#242828':kind===2?'#ff8117':'#fb3910'
      for(let j=0;j<10;j++){g.beginPath();g.ellipse(x+rand()*47-23,y+rand()*129-60,19+rand()*19,26+rand()*26,.6,0,TAU);g.fill()}
+   }
+   }else{
+     const tint=g.createLinearGradient(0,110,0,403)
+     const colors={3:['#d7fffa','#5eabcc','#2c506d'],5:['#f1da74','#b2b970','#6a7050'],6:['#ffc046','#fa5712','#c23514']}[kind]
+     for(let i=0;i<=4;i++)tint.addColorStop(i/4,colors[2-Math.abs(2-i)])
+     g.fillStyle=tint;g.fillRect(0,0,512,512)
+     if(kind===5){
+       g.fillStyle='#243634ce'
+       for(let i=0;i<6;i++){
+         const x=115+i*59
+         g.beginPath();g.moveTo(x-21,256);g.lineTo(x+19,107);g.lineTo(x+13,255);g.lineTo(x+25,404);g.fill()
+       }
+     }else{
+       g.fillStyle=kind===3?'#dafbffba':'#ffdd87bb'
+       g.fillRect(96,230,385,10);g.fillRect(96,272,385,10)
+     }
    }
    g.strokeStyle='#8c573734';g.lineWidth=1.45
    for(let x=120;x<480;x+=15)for(let j=0;j<23;j++){
@@ -73,21 +98,22 @@ function fishSkin(kind){
  })
 }
 function buildKoi(map,id){
+ const [,width,tail,spread,color]=varieties[species[id]]
  const group=new T.Group(),geo=new T.PlaneGeometry(1,1,38,20)
  const body=new T.Mesh(geo,new T.MeshStandardMaterial({map,roughness:.34,side:T.DoubleSide}))
  group.add(body)
- const fins=[],mat=new T.MeshStandardMaterial({color:id%3===2?0xffb34d:0xfff2cd,transparent:true,opacity:.71,side:T.DoubleSide})
+ const fins=[],mat=new T.MeshStandardMaterial({color,transparent:true,opacity:.71,side:T.DoubleSide})
  for(const sign of [-1,1])for(const rear of [true,false]){
    const s=new T.Shape()
    s.moveTo(0,0);s.bezierCurveTo(-.1,.08,-.24,.18,-.34,.18);s.quadraticCurveTo(-.24,.045,-.21,0);s.lineTo(0,0)
-   const fin=new T.Mesh(new T.ShapeGeometry(s),mat);fin.scale.set(rear?1:.68,sign*(rear?.7:1),1);group.add(fin)
+   const fin=new T.Mesh(new T.ShapeGeometry(s),mat);fin.scale.set(rear?tail:.68,sign*(rear?.7*spread:width),1);group.add(fin)
    fins.push({fin,sign,rear})
  }
  // Flex a tapered tube about its spine, with a delayed tail stroke.
  function flex(a){
    const v=geo.attributes.position
    for(let j=0;j<=38;j++){
-     const u=j/38,r=.155*pow(Math.max(0,sin(PI*u)),.48)*(1.27-u)+.024*u
+     const u=j/38,r=width*.155*pow(Math.max(0,sin(PI*u)),.48)*(1.27-u)+.024*u
      const wave=sin(a-u*4.4)*u*u*.15
      for(let k=0;k<=20;k++){
        const th=TAU*(k/20-.5)
@@ -96,7 +122,7 @@ function buildKoi(map,id){
    }
    v.needsUpdate=true;geo.computeVertexNormals()
    for(const {fin,sign,rear} of fins){
-     fin.position.set(rear?-.54:.14,rear?.15*sin(a-4.4):sign*.104,-.012)
+     fin.position.set(rear?-.54:.14,rear?.15*sin(a-4.4):sign*.104*width,-.012)
      fin.rotation.z=rear?-.67*sin(a-4.95):sign*.2*cos(a)
      fin.rotation.x=sign*(rear?.12:.37*sin(a))
    }
@@ -162,9 +188,9 @@ export function start(canvas){
    sky.add(m)
    return {m,u:rand(),v:rand(),phase:TAU*rand(),z:rand(),speed:.55+rand()*.6}
  })
- const skins=[0,1,2].map(fishSkin)
+ const skins=varieties.map((_,i)=>fishSkin(i))
  const school=Array.from({length:11},(_,i)=>{
-   const f=buildKoi(skins[i%3],i);under.add(f.group)
+   const f=buildKoi(skins[species[i]],i);under.add(f.group)
    return {...f,depth:rand()*.19,speed:(.127+rand()*.115)*(i%2?1:-1),angle:i*2.4,r:.47+.46*rand()}
  })
  let width,height
@@ -186,7 +212,7 @@ export function start(canvas){
        const dx=-aspect*r*sin(a)*speed,dy=1.5*(.51+depth*1.85)*cos(1.5*a+angle)*speed
        group.position.set(x,y,-depth);group.rotation.z=Math.atan2(dy,dx)
        group.rotation.x=.15*sin(t*2+i)
-       group.scale.setScalar((.236+depth*.57)*Math.min(1,aspect*.91+.22))
+       group.scale.setScalar(varieties[species[i]][0]*(.236+depth*.57)*Math.min(1,aspect*.91+.22))
        flex(t*(4.6+abs(speed)*4)+angle)
      })
      renderer.setRenderTarget(target);renderer.clear();renderer.render(under,waterCamera);renderer.setRenderTarget(null)

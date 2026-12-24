@@ -10,8 +10,9 @@ The root of main is served directly by GitHub Pages. Run `python -m http.server 
 
 ## Development
 
-- `motion.js` controls scroll travel, time of day, foliage, the camera pullback and the Canvas fallback.
-- `src/pond.js` builds the Three.js leaves, swimming koi and refraction shader for WebGL 2.
+- `motion.js` controls scroll travel, time of day, the camera pullback and the Canvas fallback.
+- `scenes.js` animates the meadow, Ren and Hana, birds, shoreline crab, steam and window reflections. Revisit First light or Dear Hana to replay their entrances.
+- `src/pond.js` builds the Three.js leaves, seven fish designs and refraction shader for WebGL 2.
 - `src/reader.jsx` contains the React chapter reader and journal.
 - `main.js` holds the stories, navigation, audio and basic reader fallback.
 

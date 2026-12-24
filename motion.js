@@ -1,9 +1,11 @@
+import {scenery} from './scenes.js?v=5'
+const landscape=scenery()
 // Units of travel are viewport heights. The world stays mounted as the lens moves.
 const sin=Math.sin,cos=Math.cos,pi=Math.PI,rand=Math.random,clamp=x=>Math.min(1,Math.max(0,x))
 const smooth=x=>(x=clamp(x),x*x*(3-2*x))
 const stops=[0,2,4.85,7.25,10.4],reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const grove=$('#grove'),pool=$('#pool'),stage=$('#stage'),room=$('#atelier'),paper=$('article'),hero=$('.intro'),leaf=$('.leaf'),end=$('.end')
-const ctx2=id=>$(id).getContext('2d'),tree=ctx2('#canopy'),air=ctx2('#breeze'),life=ctx2('#life')
+const ctx2=id=>$(id).getContext('2d'),air=ctx2('#breeze'),life=ctx2('#life')
 let render3D=null,refresh=true
 const sceneCanvas=$('#world'),surfaceLayer=$('#surface')
 function fallback(){
@@ -13,7 +15,7 @@ function fallback(){
  refresh=true
 }
 sceneCanvas.addEventListener('webglcontextlost',fallback)
-import('./assets/pond.js?v=3.1').then(({start})=>{
+import('./assets/pond.js?v=5').then(({start})=>{
  render3D=start(sceneCanvas)
  if(render3D){document.body.classList.add('three');refresh=true}
 }).catch(fallback)
@@ -60,19 +62,20 @@ function resize(){
  W=stage.offsetWidth;H=stage.offsetHeight;unit=$('#track').offsetHeight/12.3
  const portrait=W/H<.8
  gh=portrait?H*.59:Math.max(H*1.025,W/2.14)
- gw=gh*900/409;gx=portrait?W*.49-gw*.3:(W-gw)*.56;gy=portrait?H-gh:(H-gh)*.4
+ gw=gh*900/409;gx=portrait?W*.49-gw*.3:Math.max((W-gw)*.56,W*.23-gw*.335);gy=portrait?H-gh:(H-gh)*.69
  Object.assign(grove.style,{left:gx+'px',top:gy+'px',width:gw+'px',height:gh+'px',maskImage:portrait?'linear-gradient(transparent,black 13%)':'linear-gradient(90deg,black 91%,transparent)'})
  screenW=Math.max(W,H*1.777);screenH=screenW/1.777
  Object.assign(room.style,{width:screenW+"px",height:screenH+"px",left:(W-screenW)/2+"px",top:(H-screenH)/2+"px"})
- for(const c of [air,life,tree]){
+ for(const c of [air,life]){
  const ratio=Math.min(1.55,devicePixelRatio,2100/W)
- c.canvas.width=c===tree?1600:W*ratio;c.canvas.height=c===tree?727:H*ratio
- c.setTransform(c===tree?1600/900:ratio,0,0,c===tree?1600/900:ratio,0,0)
+ c.canvas.width=W*ratio;c.canvas.height=H*ratio
+ c.setTransform(ratio,0,0,ratio,0,0)
  }
  const res=Math.min(1,1350/W)
  shader.width=W*res;shader.height=H*res;refresh=true
  if(gl)gl.viewport(0,0,shader.width,shader.height)
 }
+addEventListener("scene-ready",()=>{refresh=true})
 resize();addEventListener('resize',resize)
 function go(n){window.scrollTo({top:stops[n]*unit,behavior:reduced.matches?'instant':'smooth'})}
 document.addEventListener('click',e=>{
@@ -93,25 +96,6 @@ addEventListener('pointermove',ripple);addEventListener('pointerdown',ripple)
 addEventListener('touchmove',e=>ripple(e.touches[0]),{passive:true})
 // Each spray has its own pivot and local wind phase.
 const maple=new Path2D('M0 8L-6 11L-5 7L-15 4L-12 2L-16 -4L-8 -2L-10 -11L-4 -8L0 -19L4 -8L10 -11L8 -2L16 -4L12 2L15 4L5 7L6 11Z')
-const colors=['#a11709','#e3330c','#fb5706','#ff9712','#ffbe1c','#dc1809','#921108']
-const sprays=[]
-for(const [x,y,w,h,base] of [[120,91,95,30,2],[84,156,96,36,3],[172,192,47,34,3],[230,74,83,35,1],[300,61,82,37,1],[372,117,106,29,0],[444,149,78,24,0],[342,205,77,24,1],[432,210,51,20,0]]){
- for(let i=0;i<38;i++){
- const a=rand()*pi*2,r=Math.sqrt(rand())
- sprays.push({x:x+cos(a)*r*w,y:y+sin(a)*r*h,phase:rand()*6,leaves:Array.from({length:8},()=>[rand()*23-11,rand()*18-9,.13+rand()*.22,rand()*6,colors[base+Math.floor(rand()*3)]])})
- }
-}
-function canopy(){
- tree.clearRect(0,0,900,409)
- for(const b of sprays){
- let wind=sin(t*2.4-b.x*.024+b.y*.007)+.5*sin(4*t+b.phase)
- tree.save();tree.translate(b.x+wind*3,b.y+sin(t*3+b.phase)*1.7);tree.rotate(wind*.16)
- for(const [x,y,s,a,color] of b.leaves){
- tree.save();tree.translate(x,y);tree.rotate(a+wind*.28);tree.scale(s,s*(.76+.23*sin(a+t*4)));tree.fillStyle=color;tree.fill(maple);tree.restore()
- }
- tree.restore()
- }
-}
 function drawLeaf(c,x,y,r,a,flip,hue){
  c.save();c.translate(x,y);c.rotate(a);c.scale(r/16,r*flip/16)
  const g=c.createLinearGradient(-8,-10,7,9);g.addColorStop(0,hue?'#ffb813':'#fa5811');g.addColorStop(1,hue?'#e53b0a':'#a40f0d')
@@ -142,7 +126,8 @@ function koi(f,i,p){
  const a=f.a+t*f.speed+p*.3,x=W*(.5+f.r*cos(a)),y=H*(.49+f.b*sin(a*1.5+f.a))
  const angle=Math.atan2(H*f.b*1.5*cos(a*1.5+f.a)*f.speed,-W*f.r*sin(a)*f.speed)
  const phase=t*(4.2+Math.abs(f.speed)*8)+f.a
- const c=life,scale=f.size*Math.min(W*.0014,H*.00168,1.25)
+ const kind=[0,1,2,3,4,5,6,0,3,4,2][i]
+ const c=life,scale=[1,1,.91,1.04,.72,.88,.64][kind]*f.size*Math.min(W*.0014,H*.00168,1.25)
  const bend=u=>sin(phase-u*4)*u*u*15
  const body=new Path2D()
  for(let side of [1,-1])for(let j=0;j<=24;j++){
@@ -150,23 +135,28 @@ function koi(f,i,p){
  body.lineTo(32-78*u,bend(u)+side*w)
  }
  body.closePath()
- c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale)
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale*[1,1,1.08,.64,1.47,1.11,.78][kind])
  c.save();c.translate(-4,11);c.fillStyle='#00262966';c.fill(body);c.restore()
- const white=i%3!==1,orange=i%3===1?'#ffb138':'#ff4e18'
- c.fillStyle=white?'#f9f0d0b0':'#ffb55ca8'
+ const white=kind!==2,orange=kind===2?'#ffb138':'#ff4e18'
+ c.fillStyle=kind===3?'#bbe6ff98':kind===5?'#ff8243b0':white?'#f9f0d0b0':'#ffb55ca8'
  for(const s of [-1,1]){
  c.save();c.translate(8,s*7);c.scale(1,s);c.rotate(.24*sin(phase))
  c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-4,17,-19,17,-17,12);c.lineTo(-10,0);c.fill();c.restore()
  }
- c.save();c.translate(-45,bend(1));c.rotate(-.56*sin(phase-4.8))
+ c.save();c.translate(-45,bend(1));if(kind===4)c.scale(1.58,1.5);c.rotate(-.56*sin(phase-4.8))
  c.beginPath();c.moveTo(2,-2);c.quadraticCurveTo(-8,-11,-23,-12);c.lineTo(-15,0);c.lineTo(-23,12);c.quadraticCurveTo(-8,11,2,2);c.fill();c.restore()
  const g=c.createLinearGradient(0,-11,0,11)
  g.addColorStop(0,white?'#b6c5ad':'#9e3512');g.addColorStop(.42,white?'#fff9dd':'#ffb439');g.addColorStop(1,white?'#cbd5bf':'#c73108')
+ const bodyColors={3:['#274768','#c7f6fb'],5:['#50634d','#e7d87d'],6:['#d8390c','#ffbc52']}[kind]
+ if(bodyColors){g.addColorStop(.02,bodyColors[0]);g.addColorStop(.4,bodyColors[1]);g.addColorStop(.45,bodyColors[1]);g.addColorStop(.98,bodyColors[0])}
  c.fillStyle=g;c.fill(body)
  c.save();c.clip(body)
- for(let k=0;k<4;k++){
+ if(kind===5){
+   c.fillStyle='#263b39ca'
+   for(let j=0;j<6;j++){const x=14-j*9;c.beginPath();c.moveTo(x-4,-11);c.lineTo(x+4,0);c.lineTo(x-4,11);c.fill()}
+ }else if(kind<3||kind===4)for(let k=0;k<4;k++){
  const u=.13+k*.205
- c.fillStyle=i%4===0&&k===2?'#322e26':orange
+ c.fillStyle=(kind===1&&k===2||kind===4&&k%2===0)?'#322e26':orange
  c.beginPath();c.ellipse(32-u*78,bend(u)+5*sin(i+k*4),7+2*sin(i+k),9,k,0,pi*2);c.fill()
  }
  c.fillStyle='#fffad475';c.beginPath();c.ellipse(1,0,16,1.8,0,0,2*pi);c.fill();c.restore()
@@ -236,10 +226,10 @@ const fade=(el,opacity,interactive=false)=>{
  el.style.visibility=opacity>.001?'visible':'hidden'
  el.inert=!interactive||opacity<.45
 }
-let last=0,lastTree=-1
+let last=0
 function render(now){
  requestAnimationFrame(render)
- const dt=Math.min(.055,(now-last)/1000);if(dt<.013)return
+ const dt=Math.min(.12,(now-last)/1000);if(dt<.013)return
  last=now
  const still=reduced.matches
  if(!still&&!modal.open)t+=dt
@@ -249,6 +239,7 @@ function render(now){
  progress+=(target-progress)*(still?1:1-Math.exp(-dt*13))
  if(Math.abs(progress-target)<.001)progress=target
  let p=progress
+ landscape(t,p,W,H,still)
  const ease=(a,b)=>smooth((p-a)/(b-a))
  px+=(mx-px)*.055;py+=(my-py)*.055
  if(still)px=py=0
@@ -261,7 +252,7 @@ function render(now){
  fade(grove,1-ease(.82,1.45))
  if(p<1.46){
  grove.style.maskImage= W/H<.8?"linear-gradient(transparent,black 13%)":"linear-gradient(transparent,black "+(move*20)+"%),linear-gradient(90deg,black 82%,transparent)";grove.style.maskComposite="intersect";grove.style.transform='translate('+(-move*W*.89+px*13)+'px,'+(move*H*.44+py*9)+'px) scale('+(1+move*.56)+')'
- if(t-lastTree>.039||still&&lastTree<0){canopy();lastTree=t}
+ 
  }
  $('#clouds').style.transform='scale(1.14) translate('+(-4*move+px*2)+'%,'+(-drop*15+py*2)+'%)'
  fade(sections[1],ease(.95,1.5)*(1-ease(3.28,3.85)),true)
@@ -292,13 +283,14 @@ function render(now){
  fade(sections[2],ease(3.46,4.25)*(1-ease(5.48,6.24)),true)
  $('.desk').style.transform='translate('+(-ease(5.4,6.2)*W*.45+px*10)+'px,'+(sin(t*1.23)*6+py*12)+'px)'
  fade(sections[3],ease(5.88,6.63),p<8.35)
- paper.style.transform='translate('+(W*.47*(1-shore)+sin(t*.65)*4)+'px,'+(H*.47*(1-shore)+cos(t)*5)+'px) rotate('+(-41+shore*36+sin(t)*2)+'deg) scale('+(.65+.35*shore-.12*zoom)+')'
+ paper.style.transform='translate('+(W*(.47*(1-shore)-(W/H>1.23 ? .185 : 0)*shore)+sin(t*.65)*4)+'px,'+(H*(.47*(1-shore)-(W/H<=1.23 ? .115 : 0)*shore)+cos(t)*5)+'px) rotate('+(-41+shore*36+sin(t)*2)+'deg) scale('+(.65+.35*shore-.12*zoom)+')'
  const sx=screenW*.339/W,sy=screenH*.436/H
- const adjust=Math.min(1,W/(screenW*.54),H/(screenH*.83))
+ const adjust=Math.min(1,W/(screenW*.78),H/(screenH*.91))
  const factor=(1-zoom)*Math.max(1/sx,1/sy,1)+zoom*adjust
- room.style.backgroundSize=screenW+'px '+screenH+'px';room.style.transform='translateY('+(-out*H*.41)+'px) scale('+factor+')'
+ room.style.backgroundSize=screenW+'px '+screenH+'px';const roomShift=-Math.max(0,screenW*adjust-W)*.17*zoom
+ room.style.transform='translate('+roomShift+'px,'+(-out*H*.41)+'px) scale('+factor+')'
  paper.style.transform+=' scaleX('+(1+zoom*(Math.min(1,sy/sx)-1))+')'
- const x=-screenW*.032*factor,y=-screenH*.024*factor-out*H*.41
+ const x=roomShift-screenW*.032*factor,y=-screenH*.024*factor-out*H*.41
  const k=ease(7.9,8.5)
  $('#shade').style.opacity=k
  stage.style.transform='translate('+x*k+'px,'+y*k+'px) scale('+(1-k+k*sx*factor)+','+(1-k+k*sy*factor)+')'
