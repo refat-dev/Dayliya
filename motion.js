@@ -1,4 +1,4 @@
-import {scenery} from './scenes.js?v=5'
+import {scenery} from './scenes.js?v=6'
 const landscape=scenery()
 // Units of travel are viewport heights. The world stays mounted as the lens moves.
 const sin=Math.sin,cos=Math.cos,pi=Math.PI,rand=Math.random,clamp=x=>Math.min(1,Math.max(0,x))

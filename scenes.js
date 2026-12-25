@@ -103,51 +103,7 @@ function birds(c,t){
    c.restore()
  }
 }
-// A planted foot moves back relative to the hip while the other swings up.
-// Solve the knee from the ankle and hip rather than sliding a rigid silhouette.
-function walker(c,t,near){
- const run=near?120:190,duration=run/34,u=sat(t/duration)
- const distance=run*(u<.9?u:.9+.1*(1-(1-(u-.9)*10)**2))
- const walk=1-ease((u-.88)/.12),phase=distance/31*tau
- const x=427+run-distance,y=363+(x-427)*.192
- const breeze=wave(x,y,t),rise=1.4*abs(cos(phase))*walk+sin(t*2.3)*.38
- c.save();c.translate(x,y);c.scale(.91,.91)
- ellipse(c,8,1,20,2,'#61321388',.18)
- c.translate(0,-rise)
- const step=sin(phase)*walk+.16*(1-walk)
- const hello=ease((u-.87)*8)*(.6+.4*cos((t-duration)*3))*max(0,1-(t-duration)*.35)
- stroke(c,'#ab4d25',5,-3,-45,-6+step*4,-34,-7+step*9,-25-hello*17)
- for(const side of [-1,1]){
-   const s=side*step,ankle=s*9+side*2,ay=-4-5*max(0,side*cos(phase))*walk+rise+ankle*.18
-   const length=Math.hypot(ankle,ay+33)
-   const bend=Math.sqrt(max(0,16.6**2-length**2*.25))
-   const knee=ankle/2-bend*(ay+33)/length,ky=(ay-33)/2+bend*ankle/length
-   const ink=side<0?'#362233':'#573333'
-   stroke(c,ink,4.5,0,-33,knee,ky);stroke(c,ink,3.8,knee,ky,ankle,ay)
-   stroke(c,'#29202a',4,ankle,ay-1,ankle,ay+1,ankle-5,ay+1)
-   stroke(c,'#e9a553',.85,ankle-6,ay+2,ankle+1,ay+3)
- }
- const flutter=sin(t*3)*1.6+breeze*1.4
- path(c,gradient(c,-10,-45,15,-22,'#fff4a3','#ed902c','#a33c18'),`M-5 -52 Q-12 -43 -7 -35 L-12 -17 Q0 -12 ${17+flutter} -16 Q9 -30 7 -43 L4 -51Z`)
- for(let j=0;j<3;j++)stroke(c,'#ffe5a36c',1,-6+j*5,-34,-7+j*6,-24,-10+j*8+flutter,-17)
- stroke(c,'#5e2a20',1.6,-7,-36,8,-37)
- stroke(c,'#56261b',1.5,-4,-49,9,-32)
- ellipse(c,9,-32,5.8,5,'#722923');ellipse(c,9,-34,5.7,2.8,'#c65925')
- const hand=-2-step*10-hello*16,hy=-26-hello*18
- stroke(c,'#df9674',3.1,hand,hy,hand-1,hy+3)
- stroke(c,'#f8aa36',5.7,2,-47,4-step*5,-36,hand,hy)
- stroke(c,'#ffe98a',1.1,0,-47,1-step*6,-36,hand-2,hy)
- c.save();c.translate(-1,-55);c.rotate(.05*sin(t*1.7)+.16*(1-walk))
- ellipse(c,-1,-1,6.1,7.5,'#ffc499')
- path(c,'#372332',`M-8 -3 Q-7 -11 0 -10 Q8 -10 8 -2 Q9 8 ${17+flutter} 12 Q5 16 1 10 L-2 1 L-3 -5Z`)
- stroke(c,'#8c4228',1,-5,-8,5,-11,5,5,13+flutter,11)
- ellipse(c,-5,-1,.65,.8,'#52282a')
- path(c,'#bb261b',`M-5 5 Q3 9 9 4 Q10 7 7 9 Q1 12 -5 8Z M6 6 Q12 4 20 ${6+flutter} T29 ${5+flutter} L26 ${9+flutter} Q15 ${6+flutter} 6 9Z`)
- stroke(c,'#ff9244',1,-5,6,0,9,8,6)
- c.restore();c.restore()
-}
-// The original figure is separated at the neck and hip. Preserve the trousers,
-// feet and their contact shadow, and animate a greeting when Hana gets close.
+// Animate breathing, head movement and hair while the seated figure stays grounded.
 function seated(img,base){
  const torso=region(img,351,314,41,30),head=region(img,360,299,20,19)
  for(const c of [torso,head]){
@@ -174,21 +130,13 @@ function seated(img,base){
    }
  }
  base.putImageData(sky,x0,y0)
- return (c,t,arrived)=>{
-   const breath=sin(t*2.37),look=sin(t*.96)*.055+.16*ease(arrived+.5)
-   c.save();c.translate(361,341);c.rotate(.025*breath-.053*ease(arrived+.4));c.scale(1,1+.025*breath)
+ return (c,t)=>{
+   const breath=sin(t*2.37),look=sin(t*.96)*.055
+   c.save();c.translate(361,341);c.rotate(.025*breath);c.scale(1,1+.025*breath)
    c.drawImage(torso.canvas,-10,-27,41,30)
    c.translate(9,-25);c.rotate(look);c.drawImage(head.canvas,-10,-17,20,19)
    for(let i=0;i<6;i++)stroke(c,'#34202a',.84,-3+i,-10,i-2,-15+cos(i),i+.85+sin(4*t+i),-12+sin(i))
    c.restore()
-   const a=ease((arrived+.62)*2)*(1-ease((arrived-1.1)*1.8))
-   if(a>0){
-     const x=386+a*(6+sin(t*10)*2),y=328-a*21
-     stroke(c,'#f0af7e',3,386,328,x,y)
-     stroke(c,'#ac8171',4.3,386,328,x-(x-386)*.25,y+4*a)
-     stroke(c,'#ffe2b2',1.3,385,328,x-2,y+4*a)
-     ellipse(c,x,y,1.9,2.9,'#f0b189',.32*sin(t*10))
-   }
  }
 }
 function meadow(img){
@@ -214,7 +162,7 @@ function meadow(img){
    fans.push([fx,fy,random()*tau,2+random()*4,pixel[1]>125?0:pixel[0]<158?2:1])
  }
  const flowers=[[26,395,31,22,77,6],[81,351,36,26,111,8],[115,422,79,59,90,7],[215,486,68,40,66,6],[262,430,31,26,60,6],[321,449,32,25,54,5],[377,444,39,28,60,5],[436,429,24,16,60,5],[586,477,35,27,48,5],[711,451,40,29,62,5],[769,458,25,23,49,5],[805,464,27,22,51,5],[997,469,40,30,51,5]].map(a=>sprig(img,a))
- return (c,t,portrait)=>{
+ return (c,t)=>{
    c.drawImage(base.canvas,0,0,1100,500)
    clusters.forEach(draw=>draw(c,t))
    for(const [x,y,a,r,k] of fans){
@@ -227,8 +175,7 @@ function meadow(img){
      leaf(c,x+u*140+10*sin(5*u+y),y+u*58+7*cos(t*1.4+x),r*.87,t*2+x,cos(t*2.7+y),1)
    }
    c.globalAlpha=1;birds(c,t)
-   ren(c,t,t-(portrait?120:190)/34)
-   walker(c,t,portrait)
+   ren(c,t)
    for(let i=0;i<10;i++){
      const x=56+110*i
      reeds(c,t+i*.04,x,500,119,74-3*i,27)
@@ -412,7 +359,7 @@ export function scenery(){
  return (t,p,w,h,still)=>{
    if(p<1.46){
      if(!wasHome)dawn=t
-     morning(still?7:t-dawn,1100,500,w/h<.8)
+     morning(still?7:t-dawn,1100,500)
    }
    wasHome=p<1.46
    if(p>5.5)shore(t,w,h,w,h,p,still)
