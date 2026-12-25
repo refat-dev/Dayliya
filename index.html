@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="still">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -14,7 +14,7 @@
 <link rel="icon" type="image/svg+xml" href="petal.svg">
 <link rel="manifest" href="manifest.webmanifest?v=4">
 <link rel="preload" href="fonts/roman.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 <link rel="preload" href="morning.webp" as="image">
 </head>
 <body>
@@ -53,7 +53,18 @@
 </footer>
 <div id="track" aria-hidden="true"></div>
 <a id="next" href="#walk"><b>Scroll to explore</b><span></span></a><div id="clock" aria-hidden="true"><span></span><time>06:10 AM</time></div>
-<dialog><button class="close" aria-label="Close">×</button><div id="page"></div></dialog>
-<script src="main.js?v=4"></script>
-<script type="module" src="assets/reader.js?v=4"></script>
-<script type="module" src="motion.js?v=6"></script></body></html>
+<dialog><button class="close" aria-label="Close">×</button><div id="page"></div>
+<div id="notebook" hidden>
+  <small>Dayliya · Private notes</small><h2 id="journal-title">My journal</h2>
+  <div class="tools">
+    <select aria-label="Journal entries"></select>
+    <button id="new-note">＋ New note</button>
+  </div>
+  <label for="note">What would you like to remember about today?</label>
+  <textarea id="note" placeholder="Today I noticed…"></textarea>
+  <div class="tools"><span role="status"></span><button class="dark" id="done">Done</button></div>
+</div></dialog>
+<script src="journal.js?v=7"></script>
+<script src="main.js?v=7"></script>
+<script type="module" src="assets/reader.js?v=7"></script>
+<script type="module" src="motion.js?v=7"></script></body></html>

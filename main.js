@@ -19,7 +19,10 @@ function activate(n){
 activate(0)
 window.stories=chapters;window.chapterLink=link
 function show(html){
+ page.hidden=false
  page.innerHTML=html
+ page.querySelector("h2").id="reader-title"
+ modal.setAttribute("aria-labelledby","reader-title")
  if(!modal.open)modal.showModal()
  modal.scrollTop=0
 }
@@ -33,19 +36,17 @@ document.querySelectorAll('[data-read]').forEach(btn=>btn.onclick=()=>read(+btn.
 $('#menu').onclick=()=>window.showReader?window.showReader('chapters'):show('<small>DAYLIYA · REN’S DAY</small><h2>Chapters</h2>'+chapters.map(([time,title],i)=>'<a href="'+link(i)+'">'+title+'<small>'+time+'</small></a>').join(''))
 $('.close').onclick=()=>modal.close()
 modal.onclick=e=>{if(e.target.closest("a")||e.target===modal)modal.close()}
-function journal(){
- if(window.showReader)return window.showReader("journal")
- show('<small>DAYLIYA · PERSONAL NOTES</small><h2>My journal</h2><p><label for="note">What would you like to remember about today?</label></p><textarea id="note" placeholder="Today I noticed…"></textarea><p role="status">Your note stays in this browser.</p><button class="dark" id="save">Save note</button>')
- const note=$('#note'),status=$('[role=status]')
- try{note.value=localStorage.getItem('daylume-note')||''}catch{status.textContent='Storage is unavailable here.'}
- $('#save').onclick=()=>{try{localStorage.setItem('daylume-note',note.value);status.textContent='Saved in this browser.'}catch{status.textContent='Could not save. Please copy your note.'}}
- note.oninput=()=>status.textContent='Unsaved changes'
+function journal() {
+  if (window.showJournal) return window.showJournal()
+  show('<h2>My journal</h2><p>The journal could not load. Please refresh the page to try again.</p>')
 }
-$('#diary').onclick=journal
-$('#pen').onclick=$('#lastNote').onclick=journal
+for (const button of document.querySelectorAll('#diary, #pen, #lastNote')) button.onclick = journal
 let ctx,timer
 const sound=$('#sound')
 sound.onclick=async()=>{
+ if(sound.disabled)return
+ sound.disabled=true
+ try {
  ctx??=new AudioContext()
  const on=sound.getAttribute('aria-pressed')==='false'
  if(on){
@@ -64,4 +65,12 @@ sound.onclick=async()=>{
  }else{clearInterval(timer);await ctx.suspend()}
  sound.setAttribute('aria-pressed',on)
  sound.setAttribute('aria-label',on?'Mute sound':'Play ambient sound')
+ } catch {
+   clearInterval(timer)
+   sound.setAttribute('aria-pressed','false')
+   sound.setAttribute('aria-label','Sound unavailable')
+   sound.title='Sound unavailable'
+ } finally {
+   sound.disabled=false
+ }
 }

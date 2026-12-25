@@ -1,11 +1,11 @@
 *{box-sizing:border-box}
-:root{scroll-snap-type:y mandatory;scroll-behavior:smooth;color:white;background:#1387df;font:17px Georgia,'Times New Roman',serif}
+:root{scroll-behavior:smooth;color:white;background:#1387df;font:17px Georgia,'Times New Roman',serif}
 body,h1,h2,p{margin:0}
 button,a,#next b{font:inherit;color:inherit;text-decoration:none;cursor:pointer;border:0;border-radius:99px;display:inline-flex;align-items:center;justify-content:center}
 header,nav,#next{position:fixed;z-index:5;display:flex;gap:6px;align-items:center}
 header,#next{left:50%;transform:translateX(-50%);white-space:nowrap}
 header{top:clamp(18px,4.7svh,38px)}
-header>*,section button,#next b,#next span{background:#ffffff38;box-shadow:inset 0 0 7px #fff9,inset 0 0 0 1px #ffffff80,0 0 0 3px #ffffff29,0 2px 7px #19394f22;backdrop-filter:blur(10px);text-shadow:0 1px 4px #22426466;padding:0 19px;height:36px;transition:.25s}
+header>*,section button,#next b,#next span{background:#ffffff38;box-shadow:inset 0 0 7px #fff9,inset 0 0 0 1px #ffffff80,0 0 0 3px #ffffff29,0 2px 7px #19394f22;backdrop-filter:blur(10px);text-shadow:0 1px 4px #22426466;padding:0 19px;height:36px;transition:background-color .25s,transform .25s,filter .25s,box-shadow .25s}
 header.scrolled>*:not(#sound),.dark{background:#141311;color:white;text-shadow:none;box-shadow:0 0 0 3px #ffffff38,0 3px 8px #21130921}
 .brand{font-size:22px;font-style:italic;letter-spacing:-1.2px}
 #sound,#next span{width:36px;padding:0;background:#fffef8;color:#161614;gap:2px}
@@ -15,17 +15,11 @@ i:nth-child(even){height:8px}i:nth-child(3){height:13px}
 i:nth-child(even){animation-delay:-.45s}
 @keyframes play{to{height:16px}}
 nav{left:2.2vw;top:50%;transform:translateY(-50%);flex-direction:column;gap:0}
-nav a{width:28px;padding:4px;position:relative}
+nav a{width:28px;min-height:24px;padding:4px;position:relative}
 nav a:before{content:'';height:9px;width:9px;border-radius:20px;background:#fffc;transition:.35s;box-shadow:0 1px 5px #54321144}
 nav a[aria-current=true]:before{height:48px}
 nav a:hover:after,nav a:focus-visible:after{content:attr(aria-label);position:absolute;left:100%;background:#171819;color:white;padding:5px 12px;border-radius:24px;white-space:nowrap;font-size:14px}
 section{position:relative;isolation:isolate;overflow:hidden;height:100svh;scroll-snap-align:start;display:grid;place-items:center;scroll-snap-stop:always}
-.art{position:absolute;inset:-2%;background:center/cover no-repeat;z-index:-2;transform:translate(var(--x,0),var(--y,0));transition:transform .9s ease-out}
-#morning .art{background-image:url(morning.webp)}
-#walk .art{background-image:url(sky.webp)}
-#studio .art{background-image:linear-gradient(90deg,#20120799,transparent),url(studio.webp)}
-#pond .art{background-image:url(pond.webp)}
-#night .art{background-image:url(night.webp)}
 .intro,.desk,.end{text-shadow:0 2px 14px #12335033;text-align:center}
 .intro{position:absolute;left:72%;top:47%;transform:translate(-50%,-50%);width:42%}
 h1,h2{font-size:min(8.1vw,15.5svh);font-weight:400;line-height:.84;letter-spacing:-.068em}
@@ -38,10 +32,9 @@ button:hover,header a:hover,#next:hover b{transform:translateY(-2px);filter:brig
 #next span{border-radius:50%;display:grid;place-items:center}
 #next span:before{content:'';height:10px;width:10px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
 #next.up span{transform:rotate(180deg)}
-.leaf{width:min(81svh,64vw);animation:sway 6s ease-in-out infinite alternate;position:relative}
+.leaf{width:min(81svh,64vw);position:relative}
 .leaf svg{display:block;width:100%;filter:drop-shadow(0 14px 18px #71321526)}
 .leaf h2{position:absolute;top:48%;left:52%;transform:translate(-50%,-50%) rotate(-9deg);font-size:min(8svh,6.4vw);text-align:center;white-space:nowrap;font-weight:bold}
-@keyframes sway{from{transform:translate(-2%,1%) rotate(-6deg)}to{transform:translate(2%,-2%) rotate(5deg)}}
 .read{position:absolute;top:48%;left:76%}
 .desk{margin-right:42%}
 small{font:12px/1.4 monospace;letter-spacing:.13em}
@@ -57,17 +50,14 @@ dialog::backdrop{background:#08192555;backdrop-filter:blur(12px)}
 dialog a{display:flex;justify-content:space-between;padding:15px 0;border-radius:0;border-bottom:1px solid #0002}
 dialog a:hover{color:#ac401c}
 textarea{width:100%;resize:vertical;min-height:180px;font:inherit;line-height:1.6;padding:14px;border:1px solid #5543;background:#fffaf1;color:inherit}
-#wind{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#wind img{position:absolute;top:-8%;animation:fall linear infinite}
-@keyframes fall{0%{transform:translate(-12vw,0) rotate(0)}40%{transform:translate(7vw,48svh) rotate(220deg) rotateY(68deg)}70%{transform:translate(3vw,79svh) rotate(370deg)}100%{transform:translate(22vw,115svh) rotate(560deg) rotateY(75deg)}}
 @media(max-height:600px){header>*,#next b,#next span,#sound{height:30px;font-size:16px}#sound,#next span{width:30px}.intro p{margin:16px auto}.intro{top:48%}article{padding:20px;font-size:15px;max-width:400px}article p{margin:.55em 0}article h2{margin:.3em 0}}
-@media(max-aspect-ratio: 5/4){#morning .art{background-position:44% center}.intro{left:72%;width:48%}.desk{margin:0}}
-@media(max-aspect-ratio: 4/5){#morning .art{background-image:url(morning.webp),linear-gradient(#036ae0,#179ffe 38%,#d2691f);background-size:auto 68%,cover;background-position:33% bottom,center;background-repeat:no-repeat;mask-image:none}#morning:before{content:'';position:absolute;inset:0;background:linear-gradient(#006dea 0%,#0787fa 34%,transparent 52%);z-index:-1}.intro{left:50%;top:28%;width:90%}h1,h2{font-size:min(17vw,9svh)}.intro p{margin:1em auto;font-size:16px}.leaf{width:98vw}.leaf h2{font-size:9.8vw}.read{left:50%;top:76%;transform:translateX(-50%)}.read:hover{transform:translateX(-50%)}nav{left:0}nav a:before{width:6px;height:6px}nav a[aria-current=true]:before{height:28px}header>*{padding:0 13px;font-size:15px}.brand{font-size:19px}article{font-size:16px}header{top:20px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}#wind{display:none}}
-:root{scroll-snap-type:none;background:#090e10}
+@media(max-aspect-ratio: 5/4){.intro{left:72%;width:48%}.desk{margin:0}}
+@media(max-aspect-ratio: 4/5){.intro{left:50%;top:28%;width:90%}h1,h2{font-size:min(17vw,9svh)}.intro p{margin:1em auto;font-size:16px}.leaf{width:98vw}.leaf h2{font-size:9.8vw}.read{left:50%;top:76%;transform:translateX(-50%)}.read:hover{transform:translateX(-50%)}nav{left:0}nav a:before{width:6px;height:6px}nav a[aria-current=true]:before{height:28px}header>*{padding:0 13px;font-size:15px}.brand{font-size:19px}article{font-size:16px}header{top:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root{background:#090e10}
 #track{height:1230svh}
 #stage,#atelier,footer,.end{position:fixed;inset:0}
-#stage{overflow:hidden;transform-origin:50% 50%;background:#118eed;will-change:transform}
+#stage{overflow:hidden;overflow:clip;overflow-anchor:none;transform-origin:50% 50%;background:#118eed;will-change:transform}
 #clouds,#grove,#pool,#bank,canvas,#scan{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #clouds{background:center/cover url(air.webp)}
 #grove{background:center/100% 100% url(morning.webp);transform-origin:27% 61%;mask-image:linear-gradient(90deg,#000 88%,transparent)}
@@ -93,7 +83,6 @@ footer em{font-size:min(20vw,23svh);letter-spacing:-.08em;line-height:1}
 footer div{display:flex;gap:24px;justify-content:center;flex-wrap:wrap;padding:0 24px}
 footer button{background:none}
 #next{transition:opacity .2s}
-#breeze{z-index:2}
 @media(max-aspect-ratio:4/5){.intro{top:24%;text-shadow:0 1px 6px #003a6b88}.intro p{margin:.68em auto}.intro h1{font-size:min(15vw,8svh)}.leaf h2{font-size:9.7vw}.desk h2{font-size:14vw}.read{top:74%}article{max-width:82vw;padding:22px}#pen{display:block;margin:auto}article p{line-height:1.3}.end{bottom:12%}}
 .end{background:linear-gradient(transparent,#180d05a6);padding:5svh 0;bottom:0}
 #atelier{background-color:#0b0b0f}
@@ -169,3 +158,39 @@ footer .credit a:hover,footer .credit a:focus-visible{color:#ffb578}
 @media(min-aspect-ratio:123/100){article{max-width:min(43vw,475px)}}
 @media(max-aspect-ratio:123/100){article{font-size:clamp(14px,2.3svh,19px);padding:clamp(12px,2.2svh,22px)}article p{margin:.7em 0;line-height:1.25}}
 @media(max-height:500px){article p{line-height:1.15;margin:.42em 0}article button{font-size:12px;padding:0 11px;height:28px}}
+
+/* Keep the replay control separate from the last story and the clock. */
+#next.up{left:4%;transform:none}
+@media(max-width:720px){
+ #next.up{left:auto;right:4%;top:70px;bottom:auto}
+}
+@media(max-height:460px){
+ #next.up{top:50px;bottom:auto;left:auto;right:3%}
+ #next.up b{font-size:13px}
+}
+#stage [inert] button,#stage button[inert],.end[inert] button{pointer-events:none}
+#notebook [role=status]{flex:1;min-width:12em;line-height:1.45}
+
+/* A normal scrollable reader survives a missing animation module. */
+.still #shade,.still #atelier,.still #glow,.still #stage>div,.still canvas,
+.still #track,.still #clock,.still #next,.still nav{display:none}
+.still #stage,.still .end,.still footer{
+ position:relative;inset:auto;transform:none;opacity:1;pointer-events:auto;
+}
+.still #stage{overflow:visible}
+.still section,.still .end{
+ position:relative;inset:auto;display:grid;place-content:center;
+ height:auto;min-height:100svh;opacity:1;text-align:center;pointer-events:auto;
+ padding:85px 5vw 56px;background:center/cover no-repeat;
+}
+.still #morning{background-image:linear-gradient(#04142855,#04142855),url(morning.webp)}
+.still #walk{background-image:url(air.webp)}
+.still #studio{background-image:linear-gradient(#03172955,#03172955),url(pond.webp)}
+.still #pond{background-image:url(bank.webp)}
+.still #night{min-height:0;padding:0}
+.still .end{background-image:linear-gradient(#160d08a6,#160d08a6),url(room.webp);justify-items:center}
+.still .intro,.still .read{position:static;transform:none;width:auto;margin:auto}
+.still .leaf{width:min(78vw,52svh)}
+.still .desk{margin:0}
+.still article{transform:none;max-width:min(88vw,460px);text-align:left}
+.still footer{min-height:62svh;padding:4rem 0 6rem}

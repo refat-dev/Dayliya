@@ -58,8 +58,21 @@ if(gl){
  const v=gl.getAttribLocation(program,'point')
  gl.enableVertexAttribArray(v);gl.vertexAttribPointer(v,2,gl.FLOAT,false,0,0)
 }
+// Keep the last stable position in scene units. On rotation the browser can
+// clamp scrollY before resize fires, so reading it in resize loses the chapter.
+let position = 0
+const track = $('#track')
+const unitHeight = () => track.offsetHeight / 12.3
+addEventListener('scroll', () => {
+  if (unit === unitHeight()) position = scrollY / unit
+}, {passive:true})
 function resize(){
- W=stage.offsetWidth;H=stage.offsetHeight;unit=$('#track').offsetHeight/12.3
+ const previous = unit
+ W=stage.offsetWidth;H=stage.offsetHeight;unit=unitHeight()
+ if(previous && previous !== unit){
+   window.scrollTo({top:position*unit,behavior:'instant'})
+   progress=position
+ }
  const portrait=W/H<.8
  gh=portrait?H*.59:Math.max(H*1.025,W/2.14)
  gw=gh*900/409;gx=portrait?W*.49-gw*.3:Math.max((W-gw)*.56,W*.23-gw*.335);gy=portrait?H-gh:(H-gh)*.69
@@ -76,16 +89,39 @@ function resize(){
  if(gl)gl.viewport(0,0,shader.width,shader.height)
 }
 addEventListener("scene-ready",()=>{refresh=true})
-resize();addEventListener('resize',resize)
-function go(n){window.scrollTo({top:stops[n]*unit,behavior:reduced.matches?'instant':'smooth'})}
+document.documentElement.classList.remove('still')
+resize()
+addEventListener('resize',resize)
+reduced.addEventListener?.('change',()=>{ refresh=true })
+const chapterIndex = hash => sections.findIndex(section => '#' + section.id === hash)
+function go(n, instant=false){
+ if(n<0)return
+ position=stops[n]
+ window.scrollTo({top:position*unit,behavior:instant||reduced.matches?'instant':'smooth'})
+}
 document.addEventListener('click',e=>{
  const a=e.target.closest('a[href^="#"]')
- if(!a)return
- const n=sections.findIndex(s=>'#'+s.id===a.hash)
- if(n>=0){e.preventDefault();go(n)}
+ if(!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey)return
+ const n=chapterIndex(a.hash)
+ if(n<0)return
+ e.preventDefault()
+ if(location.hash!==a.hash){
+   history.replaceState({scene:scrollY/unit},'',location.href)
+   history.pushState({scene:stops[n]},'',a.hash)
+ }
+ go(n)
 })
-const initial=sections.findIndex(s=>'#'+s.id===location.hash)
-if(initial>=0)go(initial)
+if('scrollRestoration' in history)history.scrollRestoration='manual'
+addEventListener('popstate',e=>{
+ if(modal.open)modal.close()
+ if(Number.isFinite(e.state?.scene)){
+   position=e.state.scene
+   window.scrollTo({top:position*unit,behavior:'instant'})
+ }else go(Math.max(0,chapterIndex(location.hash)),true)
+})
+addEventListener('hashchange',()=>{if(history.state?.scene==null)go(chapterIndex(location.hash),true)})
+const initial=chapterIndex(location.hash)
+if(initial>=0)go(initial,true)
 function ripple(e){
  mx=e.clientX/W-.5;my=e.clientY/H-.5
  if(progress>3&&progress<8.5&&t-lastDrop>.11){
@@ -224,7 +260,8 @@ function pond(p){
 const fade=(el,opacity,interactive=false)=>{
  el.style.opacity=opacity
  el.style.visibility=opacity>.001?'visible':'hidden'
- el.inert=!interactive||opacity<.45
+ const disabled = !interactive || opacity < .45
+ if(el.inert !== disabled)el.inert=disabled
 }
 let last=0
 function render(now){
@@ -234,6 +271,7 @@ function render(now){
  const still=reduced.matches
  if(!still&&!modal.open)t+=dt
  const target=scrollY/unit
+ if(unit===unitHeight())position=target
  if(!refresh&&progress===target&&(still||modal.open))return
  refresh=false
  progress+=(target-progress)*(still?1:1-Math.exp(-dt*13))
@@ -246,7 +284,8 @@ function render(now){
  const n=p<.97?0:p<3.1?1:p<6?2:p<9?3:4
  if(n!==active){activate(n);active=n}
  const move=ease(.1,1.49),drop=ease(2.52,3.73),shore=ease(5.6,7.15),zoom=ease(7.9,10.25),out=ease(10.47,11.28)
- fade(next,(1-out)*(1-ease(.18,.7)+ease(1.42,1.8))*(1-ease(7.97,8.4)),true)
+ const nextVisible = (1-ease(.18,.7)+ease(1.42,1.8))*(1-ease(7.97,8.4))
+ fade(next,(1-out)*(nextVisible+ease(9.77,10.23)),true)
  fade(sections[0],1-ease(.06,.7),true)
  hero.style.transform='translate(-50%,-50%) translate('+(-p*W*.28+px*16)+'px,'+(move*H*.23+py*14)+'px)'
  fade(grove,1-ease(.82,1.45))
@@ -258,7 +297,7 @@ function render(now){
  fade(sections[1],ease(.95,1.5)*(1-ease(3.28,3.85)),true)
  const arrive=ease(.9,1.85)
  leaf.style.transform='perspective(940px) translate3d('+((1-arrive)*W*.58+drop*.2*W+sin(t*.74)*W*.025)+'px,'+((1-arrive)*-.36*H+sin(t*1.14)*H*.038+drop*H*.23)+'px,0) rotateY('+((1-arrive)*-138+drop*230+sin(t*.76)*14+px*19)+'deg) rotateX('+(cos(t)*11+py*25)+'deg) rotate('+((1-arrive)*80+sin(t*.9)*7+drop*128)+'deg) scale('+(.28+arrive*.72-drop*.91)+')'
- $('.read').style.opacity=arrive*(1-ease(2.52,2.9))
+ fade($('.read'),arrive*(1-ease(2.52,2.9)),true)
  if(!render3D&&p<3.85)wind(p);else if(!air.canvas.hidden)air.clearRect(0,0,W,H)
  air.canvas.hidden=!!render3D
  shader.style.display=render3D?'none':''
@@ -272,7 +311,10 @@ function render(now){
     render3D({W,H,t,p,px,py,drop,arrive,rings,move,wet:ease(2.65,3.47)})
   }catch(err){console.warn("Switching to canvas",err);fallback()}
  }
- const times=[370,485,690,980,1305],idx=Math.max(0,stops.findLastIndex(x=>x<=p)),minute=idx===4?1305:Math.round(times[idx]+(times[idx+1]-times[idx])*clamp((p-stops[idx])/(stops[idx+1]-stops[idx])))
+ const times=[370,485,690,980,1305]
+ let idx=0
+ while(idx+1<stops.length && stops[idx+1]<=p)idx++
+ const minute=idx===4?1305:Math.round(times[idx]+(times[idx+1]-times[idx])*clamp((p-stops[idx])/(stops[idx+1]-stops[idx])))
  const clock=$('#clock time'),readout=String(Math.floor(minute/60)%12||12).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')+(minute<720?' AM':' PM')
  if(clock.textContent!==readout)clock.textContent=readout
  $('#clock').style.opacity=1-out

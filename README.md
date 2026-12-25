@@ -10,10 +10,11 @@ The root of main is served directly by GitHub Pages. Run `python -m http.server 
 
 ## Development
 
-- `motion.js` controls scroll travel, time of day, the camera pullback and the Canvas fallback.
+- `motion.js` controls scroll travel, time of day, the camera pullback and the Canvas fallback. If this module cannot load, the chapters remain readable in a vertical layout.
 - `scenes.js` animates the meadow, seated Ren, birds, the shoreline crab, steam and window reflections. Revisit Dear Hana to see the crab again.
 - `src/pond.js` builds the Three.js leaves, seven fish designs and refraction shader for WebGL 2.
-- `src/reader.jsx` contains the React chapter reader and journal.
+- `src/reader.jsx` contains the React chapter reader.
+- `journal.js` serves both readers. It reads older notes and saves each edited entry separately. If browser storage is unavailable, copy unsaved drafts before leaving the page.
 - `main.js` holds the stories, navigation, audio and basic reader fallback.
 
 After changing sources in src, use `npm install` and `npm run build`. Commit the regenerated assets alongside the source. See NOTICES.txt for third-party licensing.
